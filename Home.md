@@ -16,7 +16,7 @@ The project automates the creation and management of a hierarchical folder struc
    ```
 3. Edit `NodeSummary.yaml` to define your nodes and sensor platforms
 4. Run `python ProjectBuilder.py`
-5. Fill in the generated `_ProjectsSummary.csv` with sensor flags (`TRUE`/`FALSE`)
+5. Fill in the generated `{NodeName}_ProjectsSummary.csv` with sensor flags (`TRUE`/`FALSE`)
 6. Re-run `python ProjectBuilder.py` to build out project folders
 
 ## Wiki Pages

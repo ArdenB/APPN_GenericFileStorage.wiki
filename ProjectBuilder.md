@@ -45,15 +45,18 @@ The script follows this sequence:
    - Creates the node folder if missing
    - Creates or loads `{NodeName}_ProjectsSummary.csv`
    - Ensures all sensor columns exist in the CSV
+   - Warns if any project folders exist on disk that are missing from the CSV
 4. **For each project in the CSV:**
    - Creates `Documentation/` and `Code/` subfolders
    - Creates or loads `ProjectSummary.yaml` with project metadata
+   - Validates the YAML structure against the default template and adds any missing keys (preserving existing values)
    - Creates or loads `FieldLog.csv` for tracking field days
-   - Creates site folders based on the project YAML
+   - Creates site folders (with `Documentation/` and `Code/` subfolders) based on the project YAML
 5. **For each field log entry:**
    - Validates the row (date, sensor, site, run count, checksum)
    - Creates the sensor → date → run → tier folder structure
-   - Optionally creates `FieldNotes.txt`
+   - Optionally creates `FieldNotes.txt` and `RunOverview.csv`
+   - Resolves `MakeNotesFile` / `MakeTableFile` flags back to explicit booleans
    - Updates checksums in the field log
 6. **Git commit and push** — Commits all new files and pushes (unless `--no-git`)
 
@@ -115,8 +118,22 @@ Tracks individual field data collection events:
 | `Technician` | str | Name of technician |
 | `Runs` | int | Number of runs (≥ 1) |
 | `Site` | str | Site name (must match ProjectSummary.yaml) |
-| `MakeNotesFile` | bool | Whether to create a FieldNotes.txt |
+| `MakeNotesFile` | bool | Whether to create a `FieldNotes.txt` (default `True` when blank/NaN; set `False` to skip) |
+| `MakeTableFile` | bool | Whether to create a `RunOverview.csv` (default `True` when blank/NaN; set `False` to skip) |
 | `CheckSum` | float | Integrity checksum (auto-computed) |
+
+The `MakeNotesFile` and `MakeTableFile` flags accept either booleans or the strings `false`, `f`, `0`, `no`, `n` (case-insensitive). Any other value — including blanks or `NaN` — is treated as `True`. The script writes the resolved boolean back into the CSV and recomputes the row checksum.
+
+### `RunOverview.csv`
+
+Created inside each date folder (alongside the `run_XX` folders) when `MakeTableFile` is true. One row per run with a `RunFailed` boolean column for tracking failed acquisitions:
+
+| Run | RunFailed |
+|-----|-----------|
+| `run_00` | `False` |
+| `run_01` | `False` |
+
+Existing `RunOverview.csv` files are not overwritten, so additional columns added by users are preserved.
 
 ## Validation
 
@@ -127,22 +144,43 @@ The `Rowchecker` function validates every field log entry:
 - **Sensor match**: Must be a sensor marked `TRUE` in the project summary CSV
 - **Run count**: Must be ≥ 1
 - **Site match**: Must exist in the `ProjectSummary.yaml` sites list with a matching year
-- **Checksum**: Ensures row integrity hasn't been corrupted
+- **Checksum**: Ensures row integrity hasn't been corrupted (rows whose checksum changes due to schema updates are auto-recomputed rather than rejected)
+
+## YAML Structure Maintenance
+
+When a `ProjectSummary.yaml` is loaded, its structure is compared against the default template returned by `_defaultProjectYAML()`:
+
+- Missing keys are added with their default values (existing values are never overwritten)
+- Keys are reordered to match the canonical template order
+- Unknown keys present in the file are preserved at the end of their parent block
+- The updated file is rewritten and staged for git
+
+This means new fields added to `_defaultProjectYAML()` propagate automatically into existing project YAMLs on the next run.
+
+## Orphan Project Detection
+
+`NodeChecker` scans each node folder for sub-directories whose names start with a 4-digit year and underscore (e.g. `2025_`). Any such folder that is **not** listed in `{NodeName}_ProjectsSummary.csv` triggers a warning so it can be added manually. Items named `Documents`, `Code`, `sync.ffs_db`, or `.DS_Store` are ignored.
 
 ## Key Functions
 
 | Function | Purpose |
 |----------|---------|
 | `main()` | Entry point — orchestrates the full workflow |
-| `NodeChecker()` | Ensures node folder and project summary CSV exist |
+| `NodeChecker()` | Ensures node folder and project summary CSV exist; warns about orphan project folders |
 | `projBuilder()` | Loads project info, creates folders and metadata |
-| `Sitebuilder()` | Creates sensor/date/run/tier folders for a field day |
+| `Sitebuilder()` | Creates sensor/date/run/tier folders, `FieldNotes.txt`, and `RunOverview.csv` for a field day |
 | `Rowchecker()` | Validates a field log row |
-| `_projYAML()` | Creates or loads project YAML |
+| `_projYAML()` | Creates, loads, validates, and (if needed) upgrades the project YAML |
+| `_defaultProjectYAML()` | Returns the canonical default project YAML structure |
+| `check_yaml_structure()` | Compares a loaded YAML against the default and returns missing keys |
+| `update_yaml_structure()` | Adds missing keys to a YAML while preserving existing values and ordering |
 | `_sitenamemaker()` | Generates standardised site folder names |
-| `_df_col_check()` | Ensures DataFrames have required columns |
+| `_df_col_check()` | Ensures DataFrames have required columns; clears stale checksums when columns change |
 | `GitPull()` | Pulls latest changes from remote |
 | `GitChanged()` | Checks and stages modified files |
+| `is_file_staged()` | Checks whether a file is already staged in the git index |
+| `fileInRepo()` | Checks whether a file is tracked in the git repo |
+| `pymkdir()` | Creates a directory if it does not already exist |
 
 ## Troubleshooting
 

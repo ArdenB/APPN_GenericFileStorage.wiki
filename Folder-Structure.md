@@ -6,13 +6,20 @@ The APPN data storage follows a strict hierarchical folder layout. Each level en
 
 ```
 node/
+├── {NodeName}_ProjectsSummary.csv
 └── YYYY_ProjectDesc{_I|E}{_Researcher}{_org}/
-    ├── Site{_F|C}/
+    ├── ProjectSummary.yaml
+    ├── FieldLog.csv
+    ├── YYYYSiteName{_F|C}/
+    │   ├── Documentation/
+    │   ├── Code/
     │   └── SensorPlatform/
     │       └── YYYYMMDD/
+    │           ├── FieldNotes.txt
+    │           ├── RunOverview.csv
     │           └── run_XX/
     │               ├── T0_raw/
-    │               ├── T1_proc/
+    │               ├── T1_proc/        # + QC_data/ for GOBI, CALVIS
     │               └── T2_traits/
     ├── Documentation/
     └── Code/
@@ -101,7 +108,15 @@ Each run contains three tier folders:
 Some sensors (e.g. `GOBI`, `CALVIS`) also have a `T1_proc/QC_data/` subfolder for quality control data.
 
 ### Optional Folders
-At the project and site levels, optional `Documentation/` and `Code/` folders can store level-specific documents and scripts.
+At the project and site levels, optional `Documentation/` and `Code/` folders can store level-specific documents and scripts. The site-level `Documentation/` and `Code/` folders are created automatically by `ProjectBuilder.py` whenever a site folder is created.
+
+### Per-Day Files
+At the date-folder level, `ProjectBuilder.py` can create:
+
+- `FieldNotes.txt` — empty notes file for the day's work (controlled by the `MakeNotesFile` column in `FieldLog.csv`)
+- `RunOverview.csv` — table with one row per run and a `RunFailed` boolean column (controlled by `MakeTableFile`)
+
+Both default to being created unless explicitly set to `False` in the field log.
 
 ## Path Parsing
 
