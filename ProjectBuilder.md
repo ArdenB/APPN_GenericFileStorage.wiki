@@ -143,3 +143,9 @@ The `Rowchecker` function validates every field log entry:
 | `_df_col_check()` | Ensures DataFrames have required columns |
 | `GitPull()` | Pulls latest changes from remote |
 | `GitChanged()` | Checks and stages modified files |
+
+## Troubleshooting
+
+- **Invalid Sensor Error**: Ensure the sensor platform is listed in both `NodeSummary.yaml` and flagged as `TRUE` in `{NodeName}_ProjectsSummary.csv`.
+- **Date Error**: If you observe an error for dates older than 14 days, you must use the `--historical` flag.
+- **Git Errors**: Use the `--no-git` flag if you want to test folder creation locally without committing to the upstream repository.
