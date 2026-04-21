@@ -39,11 +39,11 @@ Format: `YYYY_ProjectDesc{_I\|E}{_Researcher}{_org}`
 | `ProjectDesc` | Yes | Short description, no spaces | `SIFcalibration` |
 | `I` or `E` | No | Internal or External | `E` |
 | `Researcher` | No | Lead researcher last name (Title Case) | `Salter` |
-| `org` | No | Organisation code (all caps, fixed length) | `ABC` |
+| `org` | No | Organisation code (Alphanumeric string) | `ABC123` |
 
 Optional arguments must be programmatically identifiable when present.
 
-**Examples:** `2025_Chickpea`, `2025_CSIROCotton`, `2025_ANURhizo`
+**Examples:** `2025_Chickpea`, `2025_TestProject`, `2026_OZGrain`
 
 ### Site
 Format: `YYYYSiteName{_F|C}`
