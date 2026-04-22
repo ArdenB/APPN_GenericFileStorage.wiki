@@ -51,6 +51,7 @@ node/
 | [[Folder-Structure]] | The hierarchical folder layout and naming conventions |
 | [[ProjectBuilder]] | The main automation script for folder and metadata creation |
 | [[NodeSummary-Configuration]] | How to configure nodes and sensor platforms |
+| [[Key-Files]] | Reference for every CSV, YAML, and TXT file created by the script |
 | [[Code-Modules]] | Scripts in the `Code/` directory (QA, extraction, utilities) |
 | [[Core-Functions]] | Shared utility functions used across the project |
 
