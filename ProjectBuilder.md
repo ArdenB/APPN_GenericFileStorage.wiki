@@ -18,6 +18,7 @@ python ProjectBuilder.py [options]
 | `--no-git` | flag | `False` | Disable all git operations (pull, add, commit, push) |
 | `--projectsYAML` | str | `./NodeSummary.yaml` | Path to the node YAML file with sensor definitions |
 | `-p`, `--historical` | flag | `False` | Allow historical dates (older than 14 days) in field logs |
+| `--enable-sensors` | flag | `False` | If a sensor referenced in a `FieldLog.csv` row is currently `FALSE` in `{NodeName}_ProjectsSummary.csv`, automatically flip it to `TRUE` and re-save the CSV instead of raising an error. The sensor must already exist as a column in the CSV (i.e. it must be defined in `NodeSummary.yaml`). |
 
 ### Examples
 
@@ -33,6 +34,10 @@ python ProjectBuilder.py --historical
 
 # Use a custom node YAML
 python ProjectBuilder.py --projectsYAML ./custom_nodes.yaml
+
+# Auto-enable any sensors referenced in FieldLog.csv that are still FALSE
+# in <node>_ProjectsSummary.csv (CSV is updated and staged for git).
+python ProjectBuilder.py --enable-sensors
 ```
 
 ## How It Works
@@ -53,6 +58,7 @@ The script follows this sequence:
    - Creates or loads `FieldLog.csv` for tracking field days
    - Creates site folders (with `Documentation/` and `Code/` subfolders) based on the project YAML
 5. **For each field log entry:**
+   - When `--enable-sensors` is set, any sensor that is still `FALSE` in `{NodeName}_ProjectsSummary.csv` is flipped to `TRUE` before validation; the updated CSV is written back and staged for git
    - Validates the row (date, sensor, site, run count, checksum)
    - Creates the sensor → date → run → tier folder structure
    - For `GOBI` and `CALVIS` sensors, also creates `T1_proc/QC_data/` and `T0_raw/Vault/` (the `Vault/` folder is reserved for files that must be preserved from any future programmatic file cleanup or deletion)
@@ -185,6 +191,6 @@ This means new fields added to `_defaultProjectYAML()` propagate automatically i
 
 ## Troubleshooting
 
-- **Invalid Sensor Error**: Ensure the sensor platform is listed in both `NodeSummary.yaml` and flagged as `TRUE` in `{NodeName}_ProjectsSummary.csv`.
+- **Invalid Sensor Error**: Ensure the sensor platform is listed in both `NodeSummary.yaml` and flagged as `TRUE` in `{NodeName}_ProjectsSummary.csv`. As a shortcut, re-run with `--enable-sensors` to have the script automatically set the sensor to `TRUE` in the project summary CSV (the column must already exist).
 - **Date Error**: If you observe an error for dates older than 14 days, you must use the `--historical` flag.
 - **Git Errors**: Use the `--no-git` flag if you want to test folder creation locally without committing to the upstream repository.
