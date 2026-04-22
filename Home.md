@@ -1,6 +1,6 @@
 # APPN DataStorage Wiki
 
-Welcome to the **APPN Generic File Storage** wiki. This repository provides a standardised data structure and automation scripts for managing research data storage across APPN (Australian Plant Phenomics Network) application nodes.
+Welcome to the **APPN Generic File Storage** wiki. This repository provides a standardised data structure and automation scripts for managing research data storage across APPN (Australian Plant Phenomics Network) nodes.
 
 ## Overview
 
