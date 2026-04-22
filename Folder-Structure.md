@@ -114,9 +114,18 @@ At the project and site levels, optional `Documentation/` and `Code/` folders ca
 At the date-folder level, `ProjectBuilder.py` can create:
 
 - `FieldNotes.txt` — empty notes file for the day's work (controlled by the `MakeNotesFile` column in `FieldLog.csv`)
-- `RunOverview.csv` — table with one row per run and a `RunFailed` boolean column (controlled by `MakeTableFile`)
+- `RunOverview.csv` — table with one row per run for tracking per-run status (controlled by `MakeTableFile`)
 
 Both default to being created unless explicitly set to `False` in the field log.
+
+#### `RunOverview.csv` default columns
+
+The script seeds the file with a single user-editable column. Existing files are never overwritten, so any extra columns added by the operator are preserved on subsequent runs. Additional columns should be used to add extra infomation about the runs in tabular format e.g. APEx experimental infomation.  
+
+| Column | Type | Default | Description |
+|--------|------|---------|-------------|
+| `Run` | str | `run_XX` | Index column matching the run folder name (zero-padded) |
+| `RunFailed` | bool | `False` | Set to `True` if the run failed and the data should be excluded from downstream processing |
 
 ## Path Parsing
 
