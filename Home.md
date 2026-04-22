@@ -6,12 +6,37 @@ Welcome to the **APPN Generic File Storage** wiki. This repository provides a st
 
 The project automates the creation and management of a hierarchical folder structure for phenomics research data. It handles folder generation, metadata files (YAML/JSON), field logs, and git integration for tracking changes.
 
+## Folder Hierarchy
+
+The APPN data storage follows a strict hierarchical folder layout. Each level encodes metadata in its name, making it possible to programmatically parse paths and extract project, site, sensor, and temporal information. See [[Folder-Structure]] for the full naming conventions.
+
+```
+node/
+├── {NodeName}_ProjectsSummary.csv
+└── YYYY_ProjectDesc{_I|E}{_Researcher}{_org}/
+    ├── ProjectSummary.yaml
+    ├── FieldLog.csv
+    ├── YYYYSiteName{_F|C}/
+    │   ├── Documentation/
+    │   ├── Code/
+    │   └── SensorPlatform/
+    │       └── YYYYMMDD/
+    │           ├── FieldNotes.txt
+    │           ├── RunOverview.csv
+    │           └── run_XX/
+    │               ├── T0_raw/         # + Vault/ for GOBI, CALVIS (excluded from cleanup)
+    │               ├── T1_proc/        # + QC_data/ for GOBI, CALVIS
+    │               └── T2_traits/
+    ├── Documentation/
+    └── Code/
+```
+
 ## Quick Start
 
 1. Fork and clone the repository
 2. Set up a conda environment:
    ```bash
-   conda create -n datastorage python=3.12 numpy pandas pyyaml gitpython git
+   conda create -n datastorage python=3.12 numpy pandas pyyaml gitpython git tqdm
    conda activate datastorage
    ```
 3. Edit `NodeSummary.yaml` to define your nodes and sensor platforms

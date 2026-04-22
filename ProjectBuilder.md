@@ -55,6 +55,7 @@ The script follows this sequence:
 5. **For each field log entry:**
    - Validates the row (date, sensor, site, run count, checksum)
    - Creates the sensor → date → run → tier folder structure
+   - For `GOBI` and `CALVIS` sensors, also creates `T1_proc/QC_data/` and `T0_raw/Vault/` (the `Vault/` folder is reserved for files that must be preserved from any future programmatic file cleanup or deletion)
    - Optionally creates `FieldNotes.txt` and `RunOverview.csv`
    - Resolves `MakeNotesFile` / `MakeTableFile` flags back to explicit booleans
    - Updates checksums in the field log

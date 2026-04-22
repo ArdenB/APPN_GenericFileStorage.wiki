@@ -18,7 +18,7 @@ node/
     │           ├── FieldNotes.txt
     │           ├── RunOverview.csv
     │           └── run_XX/
-    │               ├── T0_raw/
+    │               ├── T0_raw/         # + Vault/ for GOBI, CALVIS (excluded from cleanup)
     │               ├── T1_proc/        # + QC_data/ for GOBI, CALVIS
     │               └── T2_traits/
     ├── Documentation/
@@ -105,7 +105,7 @@ Each run contains three tier folders:
 | `T1_proc` | Processed data (e.g. orthorectified, calibrated) |
 | `T2_traits` | Derived traits and analysis outputs |
 
-Some sensors (e.g. `GOBI`, `CALVIS`) also have a `T1_proc/QC_data/` subfolder for quality control data.
+Some sensors (e.g. `GOBI`, `CALVIS`) also have a `T1_proc/QC_data/` subfolder for quality control data, and a `T0_raw/Vault/` subfolder. Files placed inside `Vault/` are flagged as protected and will be excluded from any future programmatic file cleanup or deletion routines — use it to preserve any raw data that must survive automated pruning.
 
 ### Optional Folders
 At the project and site levels, optional `Documentation/` and `Code/` folders can store level-specific documents and scripts. The site-level `Documentation/` and `Code/` folders are created automatically by `ProjectBuilder.py` whenever a site folder is created.
