@@ -17,7 +17,8 @@ Code/
 │       └── tests/
 │           └── test_parse_APPN_dataset_path.py
 └── OT00_OneTimeScripts/      # One-time migration/maintenance scripts
-    └── OT00_RenameTiertoT.py
+    ├── OT00_RenameTiertoT.py
+    └── OT01_MoveGrawToRaw.py
 ```
 
 ## Naming Convention
@@ -29,7 +30,7 @@ Scripts use a prefix system:
 | `DS` | Dataset processing step | `DS02_DatasetQA` |
 | `QA` | Quality assurance | `QA00_ELMvaliditation.py` |
 | `PE` | Plot extraction | `PE00_LIDAR_extraction.py` |
-| `OT` | One-time script | `OT00_RenameTiertoT.py` |
+| `OT` | One-time script | `OT00_RenameTiertoT.py`, `OT01_MoveGrawToRaw.py` |
 
 ---
 
@@ -133,3 +134,52 @@ python OT00_RenameTiertoT.py --path /path/to/data
 ```
 
 The script searches recursively, lists all matching folders, asks for confirmation, then performs the rename.
+
+---
+
+## OT01 — Move `.graw` Folders from `T1_proc` to `T0_raw`
+
+**File:** `Code/OT00_OneTimeScripts/OT01_MoveGrawToRaw.py`
+
+A one-time migration script that relocates `*.graw` folders from `T1_proc` into the adjacent `T0_raw` folder for GOBI and CALVIS sensors only.
+
+### What It Does
+
+1. Walks the search root looking for directories named `T1_proc`
+2. Keeps only those whose ancestry includes a folder whose name contains `GOBI` or `CALVIS` (case-insensitive)
+3. Collects the direct child folders of `T1_proc` ending in `.graw`
+4. Lists every proposed move and asks for confirmation
+5. Moves each `.graw` folder into the sibling `T0_raw/` (created if missing), refusing to overwrite existing targets
+
+### Layout Assumption
+
+```
+.../<sensor>/<date>/run_XX/T1_proc/<name>.graw
+        ->
+.../<sensor>/<date>/run_XX/T0_raw/<name>.graw
+```
+
+### Command-Line Arguments
+
+| Argument | Description |
+|----------|-------------|
+| `--path` | Optional root directory to search. When supplied, the git repository check is skipped. |
+| `--dry-run` | List candidate moves without performing them. |
+
+### Usage
+
+```bash
+# Use git root as search path
+python OT01_MoveGrawToRaw.py
+
+# Preview moves only
+python OT01_MoveGrawToRaw.py --dry-run
+
+# Specify a custom path
+python OT01_MoveGrawToRaw.py --path /path/to/data
+```
+
+### Dependencies
+
+tqdm (and `git` on `PATH` when `--path` is not provided).
+
