@@ -54,6 +54,7 @@ node/
 | [[Key-Files]] | Reference for every CSV, YAML, and TXT file created by the script |
 | [[Code-Modules]] | Scripts in the `Code/` directory (QA, extraction, utilities) |
 | [[Core-Functions]] | Shared utility functions used across the project |
+| [[Changelog]] | History of changes to the folder hierarchy |
 
 ## Key Files
 
