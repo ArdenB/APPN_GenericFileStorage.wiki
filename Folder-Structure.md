@@ -63,7 +63,7 @@ Format: `YYYYSiteName{_F|C}`
 | `_C` | No | Controlled environment | `2025IAWatson_C` |
 
 ### Sensor Platform
-The short name of the sensor platform. For field measurements (e.g. biomass cuts), use `GroundTruth`.
+The short name of the sensor platform. For field measurements (e.g. biomass cuts), use `FIELDOBS`.
 
 Currently defined platforms:
 
