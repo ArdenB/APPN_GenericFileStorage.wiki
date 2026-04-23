@@ -37,10 +37,11 @@ Scripts use a prefix system:
 ## QA00 — ELM Validation Panel Extraction
 
 **File:** `Code/DS02_DatasetQA/QA00_ELMvaliditation.py`  
+**Full documentation:** [`Code/DS02_DatasetQA/README.md`](https://github.com/ArdenB/APPN_GenricFileStorage/blob/main/Code/DS02_DatasetQA/README.md)  
 **Author:** Arden Burrell  
 **Version:** v1.0 (03.03.2026)
 
-Automates the extraction and quality control of spectral data from ELM (Empirical Line Method) validation panels in hyperspectral imaging datasets.
+Automates the extraction and quality control of spectral data from ELM (Empirical Line Method) validation panels in hyperspectral imaging datasets. The summary below covers the essentials — see the linked README for tested package versions, full folder-structure assumptions, output schemas, troubleshooting, and future enhancements.
 
 ### What It Does
 
@@ -81,39 +82,57 @@ python QA00_ELMvaliditation.py --load-dir /shared/spectra
 
 numpy, pandas, xarray, rioxarray, geopandas, shapely, matplotlib, seaborn, tqdm, GitPython
 
-See `Code/DS02_DatasetQA/README.md` for tested package versions and conda environment setup.
+See the [DS02_DatasetQA README](https://github.com/ArdenB/APPN_GenricFileStorage/blob/main/Code/DS02_DatasetQA/README.md) for tested package versions and conda environment setup.
 
 ---
 
-## PE00 — LIDAR Extraction
+## PE00 — LIDAR Plot Extraction
 
 **File:** `Code/DS03_PlotExtractionCode/PE00_LIDAR_extraction.py`  
-**Author:** Arden Burrell & Richard Harwood  
+**Full documentation:** [`Code/DS03_PlotExtractionCode/README.md`](https://github.com/ArdenB/APPN_GenricFileStorage/blob/main/Code/DS03_PlotExtractionCode/README.md)  
+**Authors:** Arden Burrell & Richard Harwood  
 **Version:** v1.0 (09.03.2026)
 
-Extracts plot-level data from LIDAR point clouds (GOBI and CALVIS sensors) using plot shapefiles.
+Extracts plot-level data from LIDAR point clouds (GOBI and CALVIS sensors) by clipping to plot shapefiles and attaching DSM/DTM elevations. The summary below covers the essentials — see the linked README for full folder-structure assumptions, output schemas, troubleshooting, and future enhancements.
 
 ### What It Does
 
-1. Crawls the dataset folder structure for LIDAR data directories
-2. Validates plot shapefiles for each project site
-3. Reads LAS point clouds and clips them to plot polygon geometries
-4. Extracts DTM and DSM elevation values at each point location
-5. Computes canopy height (Delta_z = z - DTM)
-6. Saves results as CSV or Parquet tables
+1. Discovers `FieldLog.csv` files (or crawls the hierarchy) to build a table of GOBI/CALVIS acquisitions
+2. Loads and validates plot-layout shapefiles under `Documentation/Plot_Layout/`
+3. Locates matching `*LiDAR_CombinedPointCloud.las`, `*LiDAR_DSM_*.tif`, `*LiDAR_DTM_*.tif` files
+4. Spatial-joins the point cloud to plot polygons and extracts DSM/DTM values per point
+5. Computes canopy height (`Delta_z = z - DTM`)
+6. Writes CSV/Parquet tables plus a YAML metadata sidecar (runtime, system, git state)
+7. Optionally saves identifiable copies to a shared `--save-dir`
 
 ### Command-Line Arguments
 
 | Argument | Description |
 |----------|-------------|
 | `--path` | Root path to search (default: git root) |
-| `--no-git` | Disable git operations |
-| `--save-dir` | Save copies of extracted data |
-| `--load-dir` | Load previously extracted data |
+| `--path-level` | Level that `--path` refers to: `root`, `node`, `project`, `site`, `sensor`, `date`, `run` (default: `site`) |
+| `-f`, `--force` | Force overwrite of existing output files |
+| `--savetype` | Output format: `csv` or `parquet` (default: `parquet`) |
+| `--save-dir` | Save identifiable copies of extracted data for sharing |
+| `--load-dir` | Load previously extracted data from another node |
+| `-v`, `--verbose` | Detailed output |
+
+### Usage
+
+```bash
+# Standard run
+python PE00_LIDAR_extraction.py
+
+# Process a single site
+python PE00_LIDAR_extraction.py --path /data/node/project/2026SiteA --path-level site
+
+# Save shared copies for other nodes
+python PE00_LIDAR_extraction.py --save-dir /shared/lidar
+```
 
 ### Dependencies
 
-numpy, pandas, xarray, rioxarray, laspy, geopandas, yaml, tqdm, GitPython
+numpy, pandas, xarray, rioxarray, laspy, geopandas, shapely, pyyaml, tqdm, GitPython
 
 ---
 
