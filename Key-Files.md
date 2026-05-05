@@ -14,7 +14,14 @@ Reference for every metadata, configuration, and log file involved in the APPN G
 | `FieldNotes.txt` | TXT | `.../{Sensor}/{YYYYMMDD}/` | `ProjectBuilder.py` | Free-form field notes for a single collection day |
 | `RunOverview.csv` | CSV | `.../{Sensor}/{YYYYMMDD}/` | `ProjectBuilder.py` | Per-run status table for a single collection day |
 
+> [!NOTE]
 > No JSON files are created by the current scripts. This page will be updated if any are added in the future.
+
+> [!IMPORTANT]
+> The following key files are not yet documented on this page and still need to be added:
+>
+> - [ ] Plot delineation shapefiles (`Documentation/Plot_Layout/*.shp`)
+> - [ ] QC data files (`T1_proc/QC_data/`, including QC panel shapefiles `*QC_*_Panel*.shp`)
 
 ---
 
@@ -56,13 +63,12 @@ A boolean matrix mapping projects (rows) to sensor platforms (columns). The user
 | `2025_Chickpea_E_Salter` | TRUE | FALSE | FALSE | TRUE |
 | `2025_SIFcalibration_I` | FALSE | TRUE | TRUE | FALSE |
 
-**Notes**
-
-- The first column (index) is the project folder name.
-- Values must be `TRUE` or `FALSE`.
-- Missing sensor columns are added automatically (filled with `False`) when `NodeSummary.yaml` changes.
-- Project folders that exist on disk but are missing from this CSV trigger an orphan warning (see [[ProjectBuilder]] § Orphan Project Detection).
-- Re-running with `--enable-sensors` will flip a `FALSE` to `TRUE` automatically when a `FieldLog.csv` row references that sensor.
+> [!NOTE]
+> - The first column (index) is the project folder name.
+> - Values must be `TRUE` or `FALSE`.
+> - Missing sensor columns are added automatically (filled with `False`) when `NodeSummary.yaml` changes.
+> - Project folders that exist on disk but are missing from this CSV trigger an orphan warning (see [[ProjectBuilder]] § Orphan Project Detection).
+> - Re-running with `--enable-sensors` will flip a `FALSE` to `TRUE` automatically when a `FieldLog.csv` row references that sensor.
 
 ---
 
@@ -136,11 +142,10 @@ One row per field data collection event. Drives folder creation for sensor / dat
 | `MakeTableFile` | bool | Create `RunOverview.csv` for this day. Defaults to `True` when blank/`NaN` |
 | `CheckSum` | float | Auto-computed integrity hash for the row |
 
-**Notes**
-
-- The `MakeNotesFile` and `MakeTableFile` columns accept `false`, `f`, `0`, `no`, `n` (case-insensitive) to skip creation. Anything else (including blanks) resolves to `True`. The resolved boolean is written back into the CSV and the checksum is recomputed.
-- Dates older than 14 days require the `--historical` flag.
-- If column schema changes (e.g. new columns added), existing checksums are cleared and recomputed automatically.
+> [!NOTE]
+> - The `MakeNotesFile` and `MakeTableFile` columns accept `false`, `f`, `0`, `no`, `n` (case-insensitive) to skip creation. Anything else (including blanks) resolves to `True`. The resolved boolean is written back into the CSV and the checksum is recomputed.
+> - Dates older than 14 days require the `--historical` flag.
+> - If column schema changes (e.g. new columns added), existing checksums are cleared and recomputed automatically.
 
 ---
 
@@ -163,11 +168,12 @@ A per-run status table created alongside the `run_XX/` folders. One row per run 
 | `run_00` | `False` |
 | `run_01` | `False` |
 
-**Notes**
+> [!NOTE]
+> - The index column (`Run`) holds the run folder names.
+> - Existing `RunOverview.csv` files are **never overwritten** — users may add extra columns and they will be preserved.
+> - Suppressed when `MakeTableFile` is `False` for the corresponding `FieldLog.csv` row.
 
-- The index column (`Run`) holds the run folder names.
-- Existing `RunOverview.csv` files are **never overwritten** — users may add extra columns and they will be preserved.
-- Suppressed when `MakeTableFile` is `False` for the corresponding `FieldLog.csv` row.
+
 
 ---
 

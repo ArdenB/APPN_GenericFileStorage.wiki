@@ -82,11 +82,16 @@ Currently defined platforms:
 | `RHIZO` | Rhizotron |
 | `FIELDOBS` | Field observations |
 
+> [!NOTE]
+> `FIELDOBS` covers any measurement where the field technician *is* the sensor — i.e. data collected manually rather than via an instrument. Examples include manual emergence counts, biomass cut weights, head counts, and other hand-recorded observations.
+> Field sensors that log their own data (e.g. SVC, ASD) should instead be added as their own sensor platforms.
+> Information about what field data is collected should be recorded in the [`RunOverview.csv`](Key-Files#runoverviewcsv) and [`FieldNotes.txt`](Key-Files#fieldnotestxt) files.
+
 ### Date Folder
 Format: `YYYYMMDD` — the date of field work or data collection, with leading zeros.
 
-**Notes:**
-- For continuous sensors (weather stations, soil moisture probes), this can be the first/last day of the month, the date logging started, or the date of data retrieval.
+> [!NOTE]
+> For continuous sensors (weather stations, soil moisture probes), this can be the first/last day of the month, the date logging started, or the date of data retrieval.
 
 ### Run Folder
 Format: `run_XX` — zero-indexed with leading zeros (`run_00`, `run_01`, etc.).
@@ -120,7 +125,7 @@ Both default to being created unless explicitly set to `False` in the field log.
 
 #### `RunOverview.csv` default columns
 
-The script seeds the file with a single user-editable column. Existing files are never overwritten, so any extra columns added by the operator are preserved on subsequent runs. Additional columns should be used to add extra infomation about the runs in tabular format e.g. APEx experimental infomation.  
+The script seeds the file with a single user-editable column. Existing files are never overwritten, so any extra columns added by the operator are preserved on subsequent runs. Additional columns should be used to add extra information about the runs in tabular format (e.g. APEx experimental information).
 
 | Column | Type | Default | Description |
 |--------|------|---------|-------------|
