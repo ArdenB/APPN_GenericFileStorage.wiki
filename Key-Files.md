@@ -13,14 +13,21 @@ Reference for every metadata, configuration, and log file involved in the APPN G
 | `FieldLog.csv` | CSV | `./{NodeName}/{Project}/` | `ProjectBuilder.py` | Log of every field data collection event for a project |
 | `FieldNotes.txt` | TXT | `.../{Sensor}/{YYYYMMDD}/` | `ProjectBuilder.py` | Free-form field notes for a single collection day |
 | `RunOverview.csv` | CSV | `.../{Sensor}/{YYYYMMDD}/` | `ProjectBuilder.py` | Per-run status table for a single collection day |
+| `Plot_Layout/README.md` | MD | `.../{Site}/Documentation/Plot_Layout/` | `ProjectBuilder.py` | Seeded template; site-specific notes for the plot vector files |
+| `{YYYYSiteName}_plots.geojson` | GeoJSON | `.../{Site}/Documentation/Plot_Layout/` | User | **Mandatory** main plot polygon file — entry point for every downstream pipeline |
+| `{YYYYSiteName}_plots_*.geojson` | GeoJSON | `.../{Site}/Documentation/Plot_Layout/` | User | Optional plot variants (unbuffered, sensor-specific, etc.) |
+| `{YYYYSiteName}_sampling_*.geojson` | GeoJSON | `.../{Site}/Documentation/Plot_Layout/` | User | Optional sampling-area polygons (one per measurement type) |
+| `{YYYYSiteName}_gcp*.geojson` | GeoJSON | `.../{Site}/Documentation/Plot_Layout/` | User | Optional permanent surveyed GCPs |
+| `{YYYYSiteName}_plots_v{NN}.json` | JSON | `.../{Site}/Documentation/Plot_Layout/` | User | Optional tool-config sidecar (e.g. FIELDimageR settings) |
+| `Trial_Info/README.md` | MD | `.../{Site}/Documentation/Trial_Info/` | `ProjectBuilder.py` | Seeded template; source spreadsheets, contacts, column definitions |
+| `{YYYYSiteName}_trial_info.csv` | CSV | `.../{Site}/Documentation/Trial_Info/` | User | Trial-information spreadsheet; must include a `plot_id` column |
 
 > [!NOTE]
-> No JSON files are created by the current scripts. This page will be updated if any are added in the future.
+> The current scripts create only the two `README.md` stubs inside `Documentation/Plot_Layout/` and `Documentation/Trial_Info/`. The plot polygon, sampling, GCP, and trial-info files themselves are authored by the operator following the protocol conventions.
 
 > [!IMPORTANT]
-> The following key files are not yet documented on this page and still need to be added:
+> The following key files are still pending documentation on this page:
 >
-> - [ ] Plot delineation shapefiles (`Documentation/Plot_Layout/*.shp`)
 > - [ ] QC data files (`T1_proc/QC_data/`, including QC panel shapefiles `*QC_*_Panel*.shp`)
 
 ---
@@ -177,6 +184,45 @@ A per-run status table created alongside the `run_XX/` folders. One row per run 
 
 ---
 
+## Site-level `Documentation/Plot_Layout/`
+
+**Location:** `./{NodeName}/{Project}/{Site}/Documentation/Plot_Layout/`
+
+Holds the plot polygon vector files that every sensor's processing pipeline keys off. `ProjectBuilder.py` auto-creates the folder and seeds a `README.md` stub; all vector files are authored by the operator. The `{YYYYSiteName}` token in every filename is the site folder name **without** the trailing `_F` / `_C` suffix (e.g. site `2025IAWatson_F` → `2025IAWatson`).
+
+| Artefact | Filename pattern | Required | Notes |
+|----------|------------------|----------|-------|
+| Main plot file | `{YYYYSiteName}_plots.geojson` | **Yes** | The single mandatory vector file; entry point for downstream pipelines. |
+| Plot variants | `{YYYYSiteName}_plots_{descriptor\|sensor}[_v{NN}].geojson` | No | e.g. `_unbuffered`, `_rszone`, sensor-specific (`_HIRES`). |
+| Sampling files | `{YYYYSiteName}_sampling_{measurement}_{YYYYMMDD}[_v{NN}].geojson` | No | One per measurement type (`biomass`, `height`, `emergence`, `headcount`, …). |
+| Permanent GCPs | `{YYYYSiteName}_gcp[_v{NN}].geojson` | No | Permanent surveyed markers only. Temporary per-flight GCPs live with the flight (`run_XX/T0_raw/Vault`). |
+| Tool config sidecar | `{YYYYSiteName}_plots_v{NN}.json` | No | e.g. FIELDimageR settings, saved alongside the plot file for reproducibility. |
+| Deprecated copies | `…_deprecated.geojson` | No | Superseded files retained for provenance (terminal `_deprecated` tag). |
+| Folder `README.md` | `README.md` | Strongly recommended | Auto-seeded template; site-specific context. |
+
+> [!NOTE]
+> `ProjectBuilder.py` does not currently validate or create the mandatory `{YYYYSiteName}_plots.geojson` — that check is handled by a separate (future) tool. The script only ensures the folder and `README.md` stub exist.
+
+See the [Plot Delineation protocol](https://github.com/ArdenB/APPN-Aerial-Standard-Operating-Procedures/blob/main/Protocols/PlotProtocols/PlotDelineation/Plot_Delineation.md#file-naming-convention) for the full specification.
+
+---
+
+## Site-level `Documentation/Trial_Info/`
+
+**Location:** `./{NodeName}/{Project}/{Site}/Documentation/Trial_Info/`
+
+Holds the trial-information spreadsheet(s) that join to the plot file via `plot_id`. `ProjectBuilder.py` auto-creates the folder and seeds a `README.md` stub.
+
+| Artefact | Filename pattern | Required | Notes |
+|----------|------------------|----------|-------|
+| Trial info (current) | `{YYYYSiteName}_trial_info.csv` | Strongly recommended | CSV preferred; XLSX accepted. Must include a `plot_id` column matching the plot file. APPN mandates only `plot_id`; every other column is trial-specific. |
+| Deprecated copies | `{YYYYSiteName}_trial_info_{YYYYMMDD}_deprecated.csv` | No | Same `_deprecated` / `_v{NN}` conventions as plot files. |
+| Folder `README.md` | `README.md` | Strongly recommended | Auto-seeded template; source spreadsheets, contacts, column definitions, quirks. |
+
+See [Plot Delineation protocol — Joining Trial Information](https://github.com/ArdenB/APPN-Aerial-Standard-Operating-Procedures/blob/main/Protocols/PlotProtocols/PlotDelineation/Plot_Delineation.md#joining-trial-information) for the full spec.
+
+---
+
 ## Where Each File Lives
 
 ```
@@ -188,10 +234,14 @@ repo_root/
     └── {Project}/
         ├── ProjectSummary.yaml                           # project metadata
         ├── FieldLog.csv                                  # project-level log
-        └── {Site}/{Sensor}/{YYYYMMDD}/
-            ├── FieldNotes.txt                            # day-level notes
-            ├── RunOverview.csv                           # day-level run table
-            └── run_XX/{T0_raw,T1_proc,T2_traits}/        # data tiers
+        └── {Site}/
+            ├── Documentation/
+            │   ├── Plot_Layout/                          # plot vector files + README.md (auto)
+            │   └── Trial_Info/                           # trial spreadsheet + README.md (auto)
+            └── {Sensor}/{YYYYMMDD}/
+                ├── FieldNotes.txt                        # day-level notes
+                ├── RunOverview.csv                       # day-level run table
+                └── run_XX/{T0_raw,T1_proc,T2_traits}/    # data tiers
 ```
 
 ## Related Pages

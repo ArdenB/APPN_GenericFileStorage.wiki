@@ -12,6 +12,8 @@ node/
     ├── FieldLog.csv
     ├── YYYYSiteName{_F|C}/
     │   ├── Documentation/
+    │   │   ├── Plot_Layout/         # {YYYYSiteName}_plots.geojson (+ optional variants, sampling, gcp, sidecar JSON, README.md)
+    │   │   └── Trial_Info/          # {YYYYSiteName}_trial_info.csv (+ README.md)
     │   ├── Code/
     │   └── SensorPlatform/
     │       └── YYYYMMDD/
@@ -114,6 +116,42 @@ Some sensors (e.g. `GOBI`, `CALVIS`) also have a `T1_proc/QC_data/` subfolder fo
 
 ### Optional Folders
 At the project and site levels, optional `Documentation/` and `Code/` folders can store level-specific documents and scripts. The site-level `Documentation/` and `Code/` folders are created automatically by `ProjectBuilder.py` whenever a site folder is created.
+
+### Site-level `Documentation/`
+
+At the site level, `ProjectBuilder.py` auto-creates two protocol-defined subfolders inside `Documentation/`:
+
+| Subfolder | Purpose | Auto-created files |
+|-----------|---------|--------------------|
+| `Plot_Layout/` | Plot polygon vector files that every sensor's processing pipeline keys off. | `README.md` (template stub) |
+| `Trial_Info/` | Trial-information spreadsheet(s) that join to the plot file via `plot_id`. | `README.md` (template stub) |
+
+The README stubs are written once and **never overwritten** — operators are expected to fill them in with site-specific context (current main file, variants in use, deprecation log, source spreadsheets, contacts, quirks). The actual plot/trial data files are authored by the user and follow the conventions below.
+
+#### `Plot_Layout/` file naming
+
+`{YYYYSiteName}` is the site folder name **without** the trailing `_F` / `_C` suffix (e.g. `2025IAWatson`).
+
+| Artefact | Filename pattern | Notes |
+|----------|------------------|-------|
+| Main plot file *(mandatory)* | `{YYYYSiteName}_plots.geojson` | The single required vector file; entry point for every downstream pipeline. |
+| Plot variants *(optional)* | `{YYYYSiteName}_plots_{descriptor\|sensor}[_v{NN}].geojson` | e.g. `_unbuffered`, `_rszone`, sensor-specific (`_HIRES`). |
+| Sampling files *(optional)* | `{YYYYSiteName}_sampling_{measurement}_{YYYYMMDD}[_v{NN}].geojson` | One per measurement type (`biomass`, `height`, `emergence`, `headcount`, …). |
+| Permanent GCPs *(optional)* | `{YYYYSiteName}_gcp[_v{NN}].geojson` | Permanent surveyed markers only — temporary per-flight GCPs live with the flight (`run_XX/T0_raw/Vault`). |
+| Tool config sidecar *(optional)* | `{YYYYSiteName}_plots_v{NN}.json` | e.g. FIELDimageR settings, saved alongside the plot file for reproducibility. |
+| Deprecated copies | `…_deprecated.geojson` | Superseded files retained for provenance (terminal `_deprecated` tag). |
+
+> [!IMPORTANT]
+> `{YYYYSiteName}_plots.geojson` is the **only mandatory vector file**. `ProjectBuilder.py` does not currently check for or create it — that validation is handled separately.
+
+#### `Trial_Info/` file naming
+
+| Artefact | Filename pattern | Notes |
+|----------|------------------|-------|
+| Trial info (current) | `{YYYYSiteName}_trial_info.csv` | CSV preferred; XLSX accepted. Must include a `plot_id` column matching the plot file. |
+| Deprecated copies | `{YYYYSiteName}_trial_info_{YYYYMMDD}_deprecated.csv` | Same `_deprecated` / `_v{NN}` conventions as plot files. |
+
+See the [Plot Delineation protocol](https://github.com/ArdenB/APPN-Aerial-Standard-Operating-Procedures/blob/main/Protocols/PlotProtocols/PlotDelineation/Plot_Delineation.md) for the full spec.
 
 ### Per-Day Files
 At the date-folder level, `ProjectBuilder.py` can create:
