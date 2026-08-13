@@ -114,6 +114,8 @@ Each run contains three tier folders:
 
 Some sensors (e.g. `GOBI`, `CALVIS`) also have a `T1_proc/QC_data/` subfolder for quality control data, and a `T0_raw/Vault/` subfolder. Files placed inside `Vault/` are flagged as protected and will be excluded from any future programmatic file cleanup or deletion routines — use it to preserve any raw data that must survive automated pruning.
 
+The processing scripts in [[Code-Modules]] create further Tier 1 output folders inside `T1_proc/` as they run: `PlotExtracts/` (DS03 per-plot tables/reports) and `SpectralIndices/` (DS05 index maps/reports). `T2_traits/` is reserved for ML-model-derived products.
+
 ### Optional Folders
 At the project and site levels, optional `Documentation/` and `Code/` folders can store level-specific documents and scripts. The site-level `Documentation/` and `Code/` folders are created automatically by `ProjectBuilder.py` whenever a site folder is created.
 

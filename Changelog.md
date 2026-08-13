@@ -13,6 +13,26 @@ Entries are listed newest-first.
 
 ---
 
+## 2026-08-13 — Run-level `PlotExtracts/`, `SpectralIndices/` and GCP-QC artefacts
+
+- New DS03 plot-extraction outputs: `PE00_LIDAR_extraction.py` (v2.0) and the new `PE01_HyperspecPlotExtraction.py` write per-run tables, provenance YAML sidecars, markdown reports and figures to `T1_proc/PlotExtracts/` (Tier 1; `T2_traits/` stays reserved for ML-model-derived products).
+- New DS05 `SI00_SpectralIndices.py` writes spyndex index maps, JSON manifests, markdown overviews and figures to `T1_proc/SpectralIndices/`.
+- The GCP QC pair (`QA01_PointDistanceComparison.py` per-run, new `QA03_GCPRunComparison.py` cross-run) adds stable-named `QC_GCP[_{Product}]_distances` tables + report JSONs inside `T1_proc/QC_data/` and `QC_GCP_*` comparison tables/figures/report in the routed `QCReports/` folders.
+- Why: DS03/DS05/QA03 tooling ported from APPN-42-datastorage so plot extraction, spectral indices, and GCP accuracy tracking run at every node.
+
+**Affected paths:**
+
+```
+.../run_XX/T1_proc/PlotExtracts/PE_LIDAR_points[…].parquet (+ _metadata.yaml)
+.../run_XX/T1_proc/PlotExtracts/PE_{REGION}_{pixels|plot_metrics}[…].parquet
+.../run_XX/T1_proc/PlotExtracts/PE_extraction_report[…].md + PE_figures/
+.../run_XX/T1_proc/SpectralIndices/SI_{region}_{method}[…].{nc|tif} (+ _report.json, _overview.md, SI_figures/)
+.../run_XX/T1_proc/QC_data/QC_GCP[_{Product}]_distances[_{extra}].{csv|parquet} (+ _report.json)
+.../{Node}/Documents/QCReports/QC_GCP_*   and   .../{Project}/Documentation/QCReports/QC_GCP_*
+```
+
+---
+
 ## 2026-08-13 — Spectral-QC output folders (`QC_Spectral_Tables/`, `QC_plots/`, `QCReports/`)
 
 - `QA00_SpectralValidation.py` (renamed from `QA00_ELMvaliditation.py`) now writes per-run outputs inside each run's `T1_proc/QC_data/`: extracted panel spectra in `QC_Spectral_Tables/`, a `QC_spectra_report.json`, and per-target figures in `QC_plots/`.
