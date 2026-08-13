@@ -57,9 +57,14 @@ When `path_level="auto"` (default), the function:
 3. If no date folder found, uses heuristics:
    - Tier folder: matches `T\d+_.+` pattern
    - Sensor: matches a known sensor name
+   - Project: matches `\d{4}_.+` pattern (checked before site — the site
+     pattern is more permissive and would otherwise match first)
    - Site: matches `\d{4}.+` pattern
-   - Project: matches `\d{4}_.+` pattern
    - Node vs root: uses glob patterns to detect date folders at expected depths
+
+Filesystem checks (the node/root glob and the date-folder depth validation)
+only run when the path exists on disk; nonexistent paths are validated by
+name shape alone, so parsing is machine-independent.
 
 ### Known Sensor Names
 
@@ -67,8 +72,12 @@ The function recognises these sensor platform names:
 
 ```
 GOBI, HIRES, M3M, CALVIS, PHENOMATE, MOLE, TEMS, PTEMS,
-MPROBES, LITERAL, H30T, RHIZO, MAXAR, JILIN, FIELDOBS, IRT, M3T, SVC
+MPROBES, LITERAL, H30T, RHIZO, MAXAR, JILIN, FIELDOBS, IRT, M3T, SVC,
+RGB, FIELDCAMS, ITRES
 ```
+
+An unrecognised all-caps token at the sensor position is tolerated as a new
+sensor rather than flagged as an error.
 
 ### Usage Example
 
@@ -94,13 +103,43 @@ result = parse_APPN_dataset_path(
 )
 ```
 
+## outputs_up_to_date
+
+**File:** `Code/functions/core_functions/outputs_up_to_date.py`
+
+mtime-based caching helper: returns True when every output file exists and
+is newer than every input file. Used by QA00 (and QA01) to skip already
+processed runs unless `--force` is given.
+
+```python
+from Code.functions.core_functions import outputs_up_to_date
+if outputs_up_to_date(inputs=[panel_path, raster_path], outputs=[table_path]):
+    ...  # skip
+```
+
+## spectral_qc module
+
+**File:** `Code/functions/spectral_qc/__init__.py`
+
+Shared spectral-QC helpers used by `QA00_SpectralValidation.py` and
+`QA02_SpectralRunComparison.py`:
+
+| Function | Purpose |
+|----------|---------|
+| `default_bad_wavelengths()` | Known-bad wavelength ranges (nm) per sensor/EM region |
+| `bad_wavelength_mask(wl, ranges)` | Boolean mask for wavelengths inside bad ranges |
+| `reflectance_pct(values)` | Normalise reflectance to percent (dtype-dependent) |
+| `run_sort_key(label)` / `resolve_run_palette(labels)` | Stable run ordering + colour palettes (CARTO Bold ≤10 / Tableau_20 ≤20 / glasbey_dark >20) |
+| `known_panel_sets()` / `identify_panel_set(refs)` | Physical panel-set signatures (Gryfn4P = {11,30,56,82}, Gryfn2P = {20,45}) and classification |
+| `snap_wavelengths(df)` | Snap wavelengths from different sensor units onto a shared per-sensor/EM-region reference grid |
+
 ## Tests
 
 Tests are in `Code/functions/core_functions/tests/test_parse_APPN_dataset_path.py`.
+The suite is machine-independent (fake paths, nothing touched on disk).
 
 Run with:
 ```bash
-conda activate fire
 pytest Code/functions/core_functions/tests/test_parse_APPN_dataset_path.py -v
 ```
 

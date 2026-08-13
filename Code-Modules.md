@@ -7,15 +7,18 @@ The `Code/` directory contains processing scripts, QA tools, and one-time utilit
 ```
 Code/
 ├── DS02_DatasetQA/          # Dataset quality assurance scripts
-│   ├── QA00_ELMvaliditation.py
+│   ├── QA00_SpectralValidation.py
+│   ├── QA02_SpectralRunComparison.py
 │   └── README.md
 ├── DS03_PlotExtractionCode/  # Plot-level data extraction
 │   └── PE00_LIDAR_extraction.py
 ├── functions/                # Shared utility functions
-│   └── core_functions/
-│       ├── parse_APPN_dataset_path.py
-│       └── tests/
-│           └── test_parse_APPN_dataset_path.py
+│   ├── core_functions/
+│   │   ├── parse_APPN_dataset_path.py
+│   │   ├── outputs_up_to_date.py
+│   │   └── tests/
+│   │       └── test_parse_APPN_dataset_path.py
+│   └── spectral_qc/          # Shared spectral-QC helpers (QA00/QA02)
 └── OT00_OneTimeScripts/      # One-time migration/maintenance scripts
     ├── OT00_RenameTiertoT.py
     └── OT01_MoveGrawToRaw.py
@@ -28,59 +31,99 @@ Scripts use a prefix system:
 | Prefix | Meaning | Example |
 |--------|---------|---------|
 | `DS` | Dataset processing step | `DS02_DatasetQA` |
-| `QA` | Quality assurance | `QA00_ELMvaliditation.py` |
+| `QA` | Quality assurance | `QA00_SpectralValidation.py` |
 | `PE` | Plot extraction | `PE00_LIDAR_extraction.py` |
 | `OT` | One-time script | `OT00_RenameTiertoT.py`, `OT01_MoveGrawToRaw.py` |
 
 ---
 
-## QA00 — ELM Validation Panel Extraction
+## QA00 — Spectral Validation (per-run extraction + QC report)
 
-**File:** `Code/DS02_DatasetQA/QA00_ELMvaliditation.py`  
+**File:** `Code/DS02_DatasetQA/QA00_SpectralValidation.py`  
 **Full documentation:** [`Code/DS02_DatasetQA/README.md`](https://github.com/ArdenB/APPN_GenricFileStorage/blob/main/Code/DS02_DatasetQA/README.md)  
 **Author:** Arden Burrell  
-**Version:** v1.0 (03.03.2026)
+**Version:** v2.2 (13.08.2026)
 
-Automates the extraction and quality control of spectral data from ELM (Empirical Line Method) validation panels in hyperspectral imaging datasets. The summary below covers the essentials — see the linked README for tested package versions, full folder-structure assumptions, output schemas, troubleshooting, and future enhancements.
+Extracts spectral data from ELM/VAL reflectance panels in hyperspectral imaging datasets and produces a per-run QC report and figure. Panel files must follow the official [AerialDataQC naming convention](https://github.com/aus-plant-phenomics-network/APPN-Field-Protocols-and-Pipelines/blob/main/Protocols/QA/QAprocess/AerialDataQC.md). The summary below covers the essentials — see the linked README for tested package versions, full folder-structure assumptions, output schemas, troubleshooting, and future enhancements.
 
 ### What It Does
 
-1. Searches for QC panel shapefiles matching `*QC_*_Panel*.shp`
+1. Searches for QC panel vector files matching `QC_{ELM|VAL}[_{id}]_Panels[_{extra}].geojson` (or `.shp`) under `T1_proc/QC_data/`
 2. Locates corresponding VNIR and SWIR orthomosaic rasters
-3. Extracts spectral reflectance values from pixels within panel geometries
-4. Saves extracted data as CSV or Parquet files
-5. Generates visualisation plots showing spectral curves across panels and dates
-6. Supports data sharing between nodes via save/load directories
+3. Extracts per-pixel reflectance with per-band wavelengths (nm) into
+   `QC_data/QC_Spectral_Tables/QC_{ELM|VAL}[_{id}]_spectra_{VNIR|SWIR}[_gproN].{parquet|csv}`
+4. Identifies the physical panel set from its `Panel_ref` signature (`panel_set` column: Gryfn4P/Gryfn2P/unknown)
+5. Writes a per-run QC report (`QC_data/QC_spectra_report.json`) and per-target spectra figure (`QC_data/QC_plots/`)
+6. Skips up-to-date outputs (mtime caching); prints a REPORTED/SKIPPED summary table
 
 ### Command-Line Arguments
 
 | Argument | Description |
 |----------|-------------|
-| `--path` | Path to search for QA shapefiles (default: git root) |
+| `--path` | Path to search for QC panel files (default: git root) |
 | `-f`, `--force` | Force overwrite of existing output files |
-| `--type` | Output format: `csv` or `parquet` |
-| `-s`, `--skipplot` | Skip plot generation |
-| `--skip-processing` | Skip raster processing; only load existing outputs |
-| `--save-dir` | Save copies of extracted spectra for sharing |
-| `--load-dir` | Load previously extracted spectra from another node |
+| `--type` | Output format: `parquet` (default) or `csv` |
+| `-s`, `--skipplot` | Skip per-run figure generation |
+| `--skip-processing` | Never process rasters; only load existing outputs for reporting |
+| `--exclude-dir` | Directory names to exclude from the panel search |
+| `--no-radiance-check` | Disable the reflectance vs radiance range check |
+| `--keep-xy` | Retain per-pixel x/y coordinate columns |
+| `--allow-multi-gpro` | Process runs with multiple `.gpro` folders (debugging only) |
 | `-v`, `--verbose` | Detailed output |
 
 ### Usage
 
 ```bash
-# Standard run
-python QA00_ELMvaliditation.py
+# Standard run (extraction + report + figure per run)
+python Code/DS02_DatasetQA/QA00_SpectralValidation.py --path /path/to/data
 
-# Extract and save for sharing with other nodes
-python QA00_ELMvaliditation.py --path /path/to/data --save-dir /shared/spectra
+# Extraction only, skip figures
+python Code/DS02_DatasetQA/QA00_SpectralValidation.py --path /path/to/data -s
+```
 
-# Load external spectra and combine with local data
-python QA00_ELMvaliditation.py --load-dir /shared/spectra
+---
+
+## QA02 — Spectral Run Comparison (multi-run figures + sharing)
+
+**File:** `Code/DS02_DatasetQA/QA02_SpectralRunComparison.py`  
+**Full documentation:** [`Code/DS02_DatasetQA/README.md`](https://github.com/ArdenB/APPN_GenricFileStorage/blob/main/Code/DS02_DatasetQA/README.md)  
+**Author:** Arden Burrell  
+**Version:** v1.1 (13.08.2026)
+
+Gathers the extracted spectra tables produced by QA00 across every run under a path and produces cross-run comparison figures (per-panel reflectance and residual spectra, one line per run). Never opens raster files. Residuals are each run's deviation from the cross-run mean spectrum at each snapped wavelength.
+
+### Command-Line Arguments
+
+| Argument | Description |
+|----------|-------------|
+| `--path` | Node or project folder to crawl (default: git root) |
+| `--output-dir` | Explicit figure directory (required for other path levels) |
+| `--no-save` | Display figures instead of saving |
+| `--type` | Table format: `parquet` (default) or `csv` |
+| `--load-dir` | Also load spectra tables from this folder (other nodes) |
+| `--save-dir` | Save copies of every gathered table for sharing |
+| `--start-date` / `--end-date` | Inclusive date window limiting which runs are compared |
+| `--errorbar` | Spread band per run line: `pi` (default), `sd`, `none` |
+| `--exclude-dir` | Directory names to exclude from the table search |
+| `-v`, `--verbose` | Detailed output |
+
+### Usage
+
+```bash
+# Compare every run under a node (figures -> <Node>/Documents/QCReports/)
+python Code/DS02_DatasetQA/QA02_SpectralRunComparison.py --path /path/to/Node
+
+# Share with other nodes / combine external data
+python Code/DS02_DatasetQA/QA02_SpectralRunComparison.py --path /path/to/Node --save-dir /shared/spectra
+python Code/DS02_DatasetQA/QA02_SpectralRunComparison.py --path /path/to/Node --load-dir /shared/spectra
+
+# Only compare runs after 1 June 2026
+python Code/DS02_DatasetQA/QA02_SpectralRunComparison.py --path /path/to/Node --start-date 2026-06-01
 ```
 
 ### Dependencies
 
-numpy, pandas, xarray, rioxarray, geopandas, shapely, matplotlib, seaborn, tqdm, GitPython
+numpy, pandas, xarray, rioxarray, rasterio, geopandas, shapely, matplotlib, seaborn, tqdm, GitPython, palettable (+ colorcet for >20 runs, pyarrow for parquet)
 
 See the [DS02_DatasetQA README](https://github.com/ArdenB/APPN_GenricFileStorage/blob/main/Code/DS02_DatasetQA/README.md) for tested package versions and conda environment setup.
 

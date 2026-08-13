@@ -13,6 +13,24 @@ Entries are listed newest-first.
 
 ---
 
+## 2026-08-13 — Spectral-QC output folders (`QC_Spectral_Tables/`, `QC_plots/`, `QCReports/`)
+
+- `QA00_SpectralValidation.py` (renamed from `QA00_ELMvaliditation.py`) now writes per-run outputs inside each run's `T1_proc/QC_data/`: extracted panel spectra in `QC_Spectral_Tables/`, a `QC_spectra_report.json`, and per-target figures in `QC_plots/`.
+- The new `QA02_SpectralRunComparison.py` saves multi-run comparison figures to `Documents/QCReports/` (node level) or `Documentation/QCReports/` (project level).
+- Why: DS02 spectral-QC overhaul ported from APPN-42-datastorage (per-run extraction/report split from multi-run comparison).
+
+**Affected paths:**
+
+```
+.../run_XX/T1_proc/QC_data/QC_Spectral_Tables/QC_{ELM|VAL}[_{id}]_spectra_{VNIR|SWIR}[_gproN].{parquet|csv}
+.../run_XX/T1_proc/QC_data/QC_spectra_report.json
+.../run_XX/T1_proc/QC_data/QC_plots/<target>_spectra.png
+.../{Node}/Documents/QCReports/
+.../{Project}/Documentation/QCReports/
+```
+
+---
+
 ## 2026-05-20 — Site-level `Documentation/Plot_Layout/` and `Documentation/Trial_Info/`
 
 - `ProjectBuilder.py` now auto-creates two protocol-defined subfolders inside every site's `Documentation/`: `Plot_Layout/` and `Trial_Info/`.
